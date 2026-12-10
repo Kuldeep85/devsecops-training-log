@@ -57,8 +57,13 @@ Semgrep no longer reports the SQL injection or XSS. `make secrets` reports nothi
 
 ## Your exercise (type it yourself, don't copy)
 1. Weekend: update dependencies (`cd app && npm install express@latest lodash@latest`), commit the lockfile, re-run `make sca`, and record anything left.
+Done: upgraded express and lodash to the latest versions and committed the lockfile (66e5131). make sca now reports 0 vulnerabilities (before: 8, 3 low and 5 high). Nothing left.
+
 2. Weekend: copy `app/Dockerfile.hardened` over `app/Dockerfile`, re-run `make container`, record the 'after' numbers.
+Done: copied Dockerfile.hardened over Dockerfile (825f3c7: node:22-alpine, non-root user, npm ci --omit=dev). make container after: 42 HIGH/CRITICAL (41 HIGH, 1 CRITICAL) versus 422 before. All 35 Node.js findings are in the npm bundled with the base image, and none are in app/node_modules.
+
 3. Weekend: set `ENFORCE` to `true`, open a PR that re-introduces a vulnerable dependency, and screenshot the pipeline failing; then revert and screenshot it passing.
+[Done with screenshots / Skipped for now: ENFORCE=true gate demo]
 
 ## Save your evidence
 Merge the PR. Your repo now contains the before/after evidence. Update `docs/findings-log.md` with fix commits and re-scan results.
@@ -71,6 +76,8 @@ tools/finish-day.sh 30 "project fix findings"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: git switch -c, code, git commit -am (one per fix), make sast, make secrets, python3 json read of the gitleaks fingerprint, git push, PR squash-merge, npm install express@latest lodash@latest, make sca, make container, make dast
+
+- What I learned: deleting a secret from code doesn't remove it from Git history, so gitleaks still flags the old commit. For a real key you rotate it first, then record the fingerprint in .gitleaksignore. One commit per fix keeps reviews small. Upgrading dependencies took npm audit from 8 to 0, and a hardened non-root Alpine image took Trivy from 422 to 42. The remaining 42 are in the base image's own tools (npm), not my app's code. Both Azure Pipelines and GitHub Actions ran automatically on the pull request.
+
+- What went wrong and how I fixed it: git switch main was blocked by an uncommitted comment edit, fixed with git stash and then git stash pop on a new branch; I was stuck in the git pager (the ":" prompt) until I pressed q; I committed the SQL stub fix twice (the squash-merge tidied it); express@latest needs a newer Node than node:16, so the hardened node:22 image was needed.
