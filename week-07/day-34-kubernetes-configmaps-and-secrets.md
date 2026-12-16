@@ -57,7 +57,13 @@ Decoding the secret prints the original text, proving base64 is encoding, not en
 
 ## Your exercise (type it yourself, don't copy)
 1. List three ways to protect real secrets (encryption at rest, RBAC on secrets, an external vault such as Azure Key Vault, not putting them in Git).
+-Encryption at rest: turn on encryption for Secrets in etcd, since base64 offers no protection.
+-RBAC on secrets: only the people and service accounts that need a secret can get or list it.
+-An external vault such as Azure Key Vault, and never putting secrets in Git. The secret is stored and rotated outside the cluster, and repo only holds references or fake examples.
+
 2. Explain why printing the key length instead of the key is a good habit in logs.
+Logs get copied to many places (log systems, CI output, tickets, screenshots), where more people can read them and they are kept for a long time. Printing the length shows the value was loaded without exposing it. Anything printed to a log should be treated as public.
+
 3. Find out who can read secrets: run `kubectl auth can-i get secrets -n kube-system`.
 
 ## Save your evidence
@@ -71,6 +77,8 @@ tools/finish-day.sh 34 "kubernetes configmaps and secrets"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: kubectl create namespace, create configmap, create secret generic, get secret -o yaml, get secret -o jsonpath | base64 -d, apply -f pod.yaml, logs, auth can-i get secrets -n kube-system, delete namespace.
+
+- What I learned: a ConfigMap holds non-secret settings and a Secret holds sensitive ones, but Secrets are only base64-encoded, not encrypted. I decoded the stored value of the secret with base64 -d and got back the original fake text, lab-only-12345, which proves base64 is encoding, not encryption. Three protections: encryption at rest, RBAC on secrets, an external vault such as Azure Key Vault (and never put secrets in Git). As cluster-admin in my kind lab, auth can-i get secrets -n kube-system answered yes, so admins can read everything.
+
+- What went wrong and how I fixed it: I created the secret with APP_KEY instead of API_KEY, so the jsonpath decode was empty and the pod stayed in CreateContainerConfigError because the secretKeyRef looked for a key that did not exist. I deleted the namespace and recreated the secret with the key name API_KEY. A kubectl describe pod would have shown "couldn't find key API_KEY" in its Events.
