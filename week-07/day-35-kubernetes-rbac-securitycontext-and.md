@@ -57,8 +57,13 @@ Jane can list pods in `rbac-lab` only. `root-blocked` shows `CreateContainerConf
 
 ## Your exercise (type it yourself, don't copy)
 1. Explain each line of `k8s/hardened/deployment.yaml` (`readOnlyRootFilesystem`, `capabilities.drop`, `resources.limits`, `seccompProfile`) in your own words.
+
 2. Deploy `k8s/hardened/deployment.yaml` on kind after changing the image to `nginxinc/nginx-unprivileged:1.27` and the port to 8080. Does it start?
-3. Note what you had to change and why.
+
+3. Note what you had to change and why. 
+the image from the ghcr.io/YOUR_GH_USER/... placeholder to nginxinc/nginx-unprivileged:1.27, because the placeholder doesn't exist and the official nginx runs as root,
+the port from 3000 to 8080, because a non-root process can't bind ports below 1024,
+the /tmp volume, if you needed it, because the root filesystem is read-only.
 
 ## Save your evidence
 Put your line-by-line explanation into `labs/day-35/hardening-explained.md` and paste the Trivy before/after counts into **My notes**.
@@ -71,6 +76,8 @@ tools/finish-day.sh 35 "kubernetes rbac and securitycontext"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: kubectl create namespace, create role, create rolebinding, auth can-i --as jane, apply and describe the root-blocked pod, trivy config on k8s/insecure-example and k8s/hardened, the hardened manifest on kind with nginxinc/nginx-unprivileged:1.27, kubectl delete namespace.
+
+- What I learned: a Role plus RoleBinding gives jane only get and list on pods in one namespace; auth can-i --as proves it. runAsNonRoot makes Kubernetes refuse a root image (CreateContainerConfigError: "container has runAsNonRoot and image will run as root"). Trivy before/after: insecure manifest 20 findings (12 low, 4 medium, 4 high) versus hardened 4 (3 low, 1 medium, 0 high). To run the hardened manifest on kind I had to change three things: the image (the ghcr.io placeholder doesn't exist, so I used nginxinc/nginx-unprivileged:1.27, which runs as a non-root user), the port (3000 to 8080, because non-root processes can't bind ports below 1024), and I added an emptyDir volume mounted at /tmp because readOnlyRootFilesystem made nginx fail with "mkdir() /tmp/proxy_temp failed (30: Read-only file system)". Hardening is a trade-off: every restriction can break an app, so you test it and add back only the minimum.
+
+- What went wrong and how I fixed it: First run went into CrashLoopBackOff: nginx could not write to /tmp on a read-only root filesystem. I read it with kubectl logs and fixed it with an emptyDir volume. Then the pod was Running but 0/1 Ready because the readinessProbe still pointed to /health on port 3000. I changed it to / on port 8080. Also, trivy config on the hardened manifest still reports 4 low/medium findings (runAsUser and runAsGroup not above 10000, default namespace, placeholder registry).
