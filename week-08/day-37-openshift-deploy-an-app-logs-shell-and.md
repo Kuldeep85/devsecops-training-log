@@ -61,6 +61,9 @@ See the URL: oc get route nodejs-ex
 ## Save your evidence
 Paste the `id` output from inside the pod and your explanation into **My notes**.
 
+kuldeepyadav@IN-LT-PF5GKA9R:~/repos/devsecops-training-log$ oc exec $POD -- id
+uid=1006870000(1006870000) gid=0(root) groups=0(root),1006870000
+
 Then commit and push (from the training repo):
 
 ```bash
