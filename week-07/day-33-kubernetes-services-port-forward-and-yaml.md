@@ -71,6 +71,7 @@ kubectl delete -f app.yaml -n demo
 1. Change `replicas` to 3 in the file and re-`apply`. Use `kubectl diff` first to preview.
 2. Deploy the same file into a second namespace `demo2` and compare.
 3. Explain in one sentence how `kubectl port-forward` differs from exposing a service on the internet.
+kubectl port-forward opens a temporary private tunnel from my laptop to one service or pod, so only I can reach it while the command runs, whereas exposing a service (NodePort, LoadBalancer or Ingress) creates a lasting network path that anyone allowed on that network, or the internet, can reach.
 
 ## Save your evidence
 Save `app.yaml` as `labs/day-33/app.yaml` and paste your port-forward explanation into **My notes**.
@@ -83,6 +84,10 @@ tools/finish-day.sh 33 "kubernetes services and manifests"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: kubectl expose deployment web --port 80, get svc, port-forward svc/web 8080:80 with curl -I, kill %1, create namespace demo, apply -f, get all, diff, delete -f, sed to change replicas, apply in demo2.
+
+- What I learned: a Service gives pods one stable address inside the cluster (ClusterIP), and port-forward tunnels it to my laptop for testing. curl -I through the tunnel returned HTTP/1.1 200 OK from nginx 1.25.5. A manifest describes the desired state, so kubectl apply creates or updates, kubectl diff previews the change (replicas 2 to 3), and kubectl delete -f removes what the file created. The same manifest in demo and demo2 gives separate copies because namespaces separate names. 
+
+Port-forward vs exposing: kubectl port-forward opens a temporary private tunnel from my laptop to one service or pod, so only I can reach it while the command runs, whereas exposing a service (NodePort, LoadBalancer or Ingress) creates a lasting network path that anyone allowed on that network, or the internet, can reach.
+
+- What went wrong and how I fixed it: I typed app.yml instead of app.yaml, so kubectl said the path does not exist; I retyped it with the right name. The pasted heredoc looked scrambled on screen, so I checked the file with cat before saving it as evidence.
