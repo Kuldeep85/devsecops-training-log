@@ -40,8 +40,25 @@ The hardened pod starts under OpenShift's restricted security policy. Write down
 
 ## Your exercise (type it yourself, don't copy)
 1. Add a `NetworkPolicy` example file to your repo (docs only) and explain what it restricts.
+only pods in the same namespace can reach demo-app on port 8080, and everything else, including other namespaces and the internet, is blocked. Without a NetworkPolicy, Kubernetes allows all pod-to-pod traffic by default.
+
 2. Write the 'insecure vs hardened' comparison table for your project README (6 rows).
+Setting	Insecure	Hardened
+Privilege	privileged: true	allowPrivilegeEscalation: false
+User	runAsUser: 0 (root)	runAsNonRoot: true
+Network	hostNetwork: true	normal pod network
+Image	demo-app:latest	pinned tag (1.0.0)
+Resources	no requests or limits	CPU and memory requests and limits
+Filesystem and capabilities	writable root, default capabilities	readOnlyRootFilesystem: true, capabilities: drop: ["ALL"], seccomp RuntimeDefault
+
+Trivy config scan, insecure 20 findings (4 high) versus hardened 4 (0 high).
+
 3. Explain what would still be missing for production (image signing, admission policy, secrets in a vault, monitoring).
+-Image signing and verification: sign images (such as with cosign) and verify them before deploy.
+-Admission policy: a cluster rule (Kyverno, OPA Gatekeeper or the built-in Pod Security Admission) that rejects insecure manifests.
+-Secrets in a vault: not plain Kubernetes Secrets, which are only base64.
+-Monitoring and logging: alerts, audit logs and runtime detection.
+-Also: a NetworkPolicy actually applied, image scanning in CI, resource quotas, and a trusted registry in place of the placeholder.
 
 ## Save your evidence
 Commit the comparison table into the project README under `k8s/`, and paste your 'what changed and why' notes into **My notes**.
