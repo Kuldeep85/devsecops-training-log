@@ -32,7 +32,11 @@ If all six checklist answers are yes, start applying to Tier 1 employers from th
 
 ## Your exercise (type it yourself, don't copy)
 1. Have a friend or a recording of yourself explain the project in 2 minutes without notes.
+I built a deliberately vulnerable Node app and a pipeline with five security stages: gitleaks for secrets, Semgrep for code, npm audit for dependencies, Trivy for the container image and Kubernetes manifest, and ZAP for the running app. The first scan found one secret, four code issues, eight vulnerable dependencies and 422 high or critical image findings. I fixed them one commit per fix, took the image down to 42, and made the dependency step block the build. I also hardened the manifest and ran it on kind and on OpenShift, where I learned that OpenShift runs containers as a random non-root user, so images need numeric users, writable folders and ports above 1024. Next I would add IaC scanning, signed images and a vault.
+
 2. Send the repo link to one person and ask what was unclear.
+Hi, I built a security-pipeline project. Could you spend 5 minutes on the README and tell me what is unclear?
+
 3. Start your application log in the tracker workbook.
 
 ## Save your evidence
@@ -46,6 +50,10 @@ tools/finish-day.sh 40 "week 8 checkpoint"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran:git log --oneline, README rewrite (status line, Mermaid diagram, before/after table with commit links, screenshots, next steps), pinned two repos, updated CV, checklist.
+
+- What I learned: evidence and honest numbers matter more than claims; I corrected my own earlier "0 misconfigurations" to 20 to 4, and noted that the secret is still in git history and ZAP did not change.
+
+- What went wrong and how I fixed it:the README had a duplicated pasted table, a literal <hash> and a stale 0 to 0 manifest row; I cleaned them up. 
+
+- Checklist: Bash script yes, pipeline stages yes, enforce fail/pass screenshots yes (day-30-enforce-fail.png and day-30-enforce-pass.png), hardened image yes, manifest on kind and OpenShift yes (changed image and port on OpenShift), CV claims demonstrable yes. Gaps: ZAP header warnings not fixed (helmet is planned); only the SCA step is enforced; the old demo secret is still in git history; the 2-minute explanation and the feedback from a friend are still to do.
