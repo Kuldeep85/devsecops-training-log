@@ -68,6 +68,7 @@ terraform destroy -var 'environment=dev' -auto-approve
 1. Mess up the indentation, run `terraform fmt -check` (it fails), then run `terraform fmt` to fix it.
 2. Add a `.gitignore` for `.terraform/`, `*.tfstate*` and `*.tfvars` in your training repo.
 3. Explain in one sentence why `terraform plan` output in a pull request is valuable for review.
+A terraform plan in a pull request shows exactly what will be created, changed or destroyed before anything runs, so a reviewer can catch risky changes (such as a resource being replaced or a permission being widened) that aren't obvious from the code diff alone.
 
 ## Save your evidence
 Save `main.tf` and the `.gitignore` under `labs/day-44/`.
@@ -80,6 +81,8 @@ tools/finish-day.sh 44 "terraform variables and validation"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: mkdir ~/lab/day44, main.tf with variables, validation and an output, terraform init, terraform fmt -check, terraform validate, terraform apply -var 'environment=staging' (rejected), terraform apply -var 'environment=dev', terraform output, terraform destroy, sed to break the indentation, terraform fmt, added Terraform rules to .gitignore.
+
+- What I learned: A variable makes a config reusable; a validation block checks the input before anything is created. environment=staging was rejected with my own message "environment must be dev, test or prod", and dev worked and printed the output file_path. terraform fmt -check exits 0 if the formatting is right and 3 if not, so a pipeline can fail on it, and terraform fmt fixes it. terraform validate checks that the configuration is valid. Exercise 138: a terraform plan in a pull request shows exactly what will be created, changed or destroyed before anything runs, so a reviewer can catch risky changes that are not obvious from the code. Exercise 137: .gitignore keeps .terraform/, *.tfstate* and *.tfvars out of Git because state files and variable files can hold secrets.
+
+- What went wrong and how I fixed it: The heredoc looked garbled in the terminal (EOF appeared inside the output), but terraform validate and apply worked, so the file was correct. 
