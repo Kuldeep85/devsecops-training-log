@@ -58,6 +58,7 @@ ls
 1. Change the content in `main.tf`, run `plan`, and read the diff it shows before applying.
 2. Add a second `local_file` resource and apply.
 3. Explain in one sentence what the state file is and why it can contain secrets.
+the state file is Terraform's record of what it created and the current values of every resource. It can contain secrets because values such as passwords or keys given to resources are stored there in plain text. That's why you must never commit it.
 
 ## Save your evidence
 Save `main.tf` as `labs/day-43/main.tf`. Do NOT commit `terraform.tfstate` or `.terraform/`.
@@ -70,6 +71,8 @@ tools/finish-day.sh 43 "terraform basics"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: sudo apt update, wget and gpg --dearmor for HashiCorp's key, gpg --fingerprint, repo line with tee, apt install terraform, terraform version, terraform init, plan, apply -auto-approve, show, then exercises (edit main.tf, plan, add a second resource, apply), terraform destroy -auto-approve, ls.
+
+- What I learned: Terraform's workflow is init (download the provider), plan (preview), apply (make it real), destroy (remove what it created). I used the local provider so nothing costs money. plan said 1 to add for hello.txt and apply created it. In exercise when I changed the content, plan showed "-/+ destroy and then create replacement" with "forces replacement", so I learned that some changes recreate the resource, and that reading the plan before applying is how I catch that. In following exercise with a second local_file resource, apply made 2 resources and replaced the first. The state file (terraform.tfstate) is Terraform's record of what it manages and their current values; it can contain secrets in plain text, such as passwords or keys passed to resources, so it must never be committed (I saved only main.tf in labs/day-43). A security note: local_file defaults to file_permission 0777 (world-writable); in a real config I would set file_permission = "0644".
+
+- What went wrong and how I fixed it: The first wget ... | sudo gpg command failed with "sudo: a password is required" because the sudo password prompt got mixed into the pipeline; I ran sudo -v first and repeated it. I checked the key fingerprint against HashiCorp's published value; it matched the current key (HashiCorp changed their signing key in September 2026, so older tutorials show a different fingerprint). I committed with finish-day.sh before filling in these notes, so I am adding them in a second commit.
