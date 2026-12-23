@@ -59,6 +59,8 @@ The workflow passes on `main`. On the pull request with bad formatting, `terrafo
 1. Fix the formatting with `terraform fmt` locally, push, and see the check go green.
 2. Require the check on `main` in branch protection.
 3. Explain in two sentences why a failing check on a PR helps a team.
+-A failing check on a PR stops a mistake from reaching main and tells the author exactly what to fix while the change is still small and fresh. 
+-It also means reviewers don't have to spot formatting or syntax problems by eye, so they can spend their time on design and security.
 
 ## Save your evidence
 Put the link to your failing-then-passing PR in **My notes** and copy the workflow to `labs/day-46/terraform.yml`.
@@ -71,6 +73,8 @@ tools/finish-day.sh 46 "terraform checks in ci"
 ```
 
 ## My notes (fill in before you commit)
-- Commands I ran:
-- What I learned:
-- What went wrong and how I fixed it:
+- Commands I ran: mkdir terraform-lab/infra and .github/workflows, git init -b main, printf for .gitignore, wrote terraform.yml with cat and a heredoc, cp main.tf into infra/, git add and commit, git remote add origin, git push, git switch -c break-format, sed to break the indentation, git diff, git push, opened a pull request, terraform fmt, git push again, merged the PR, git switch main and git pull, git branch -D, created a branch ruleset that requires the "checks" status check.
+
+- What I learned: A GitHub Actions workflow runs terraform init -backend=false, terraform fmt -check and terraform validate on every pull request and every push to main. My commit with bad formatting failed the fmt -check step (red cross in Actions); after I ran terraform fmt locally and pushed, the same PR went green. A ruleset on main now requires a pull request and the "checks" status check to pass before merging, so unformatted Terraform cannot reach main. A failing check helps a team because it stops a mistake before it reaches main and shows the author what to fix while the change is small; reviewers can then focus on design and security. PR: https://github.com/Kuldeep85/terraform-lab/pull/1
+
+- What went wrong and how I fixed it: I forgot to create the GitHub repo before the first push, so I got "Repository not found"; I created the empty public repo and pushed again. I also forgot the cp step at first, so infra/ was empty; I copied main.tf in and made a second commit. I pushed the fix before looking at the PR, so the red cross only appears in the Actions tab and on the first commit, not on the PR page. GitHub's branch protection screen is now called Rulesets, and the ruleset starts as Disabled, so I had to set it to Active and add the default branch as the target.
