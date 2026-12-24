@@ -1,0 +1,4 @@
+# AZU-0058: storage is not geo-redundant.
+# Accepted for the lab: LRS keeps cost at zero and nothing is deployed.
+# Owner: Kuldeep. Review by 2027-03-31 and before any production use.
+AZU-0058

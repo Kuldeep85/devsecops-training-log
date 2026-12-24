@@ -1,0 +1,24 @@
+name: terraform-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - name: Install Trivy
+        run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.74.0
+        working-directory: .
+      - name: Scan infrastructure code
+        run: trivy config --severity HIGH,CRITICAL --exit-code 1 infra
+        working-directory: .
+      - run: terraform init -backend=false
+      - run: terraform validate
