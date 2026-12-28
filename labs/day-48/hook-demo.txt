@@ -1,0 +1,12 @@
+Day 48 hook demo (fake secret built from two halves, never committed)
+
+git commit -m "Add readme"
+gitleaks (staged files)..................................................Passed
+
+git commit -m "Add config"
+gitleaks (staged files)..................................................Failed
+- hook id: gitleaks
+- exit code: 1
+WRN leaks found: 1
+
+Result: the commit was blocked, so the secret never entered Git history.
